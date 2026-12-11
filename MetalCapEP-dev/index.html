@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MetalCapEP DEV</title></head><body style="font:16px system-ui;padding:24px"><p id="state">正在加载 MetalCapEP 开发预览…</p><script>
+(async()=>{try{
+ const m={"source":"506dc6fb69fc135aff105c8163841353ff8dec90","artifact":16491016748,"html_sha256":"67f113d75429a967c4b540710b93cd02611a3cd6e6eaa256c3e5f70d38583c7e","html_bytes":13888438,"encoding":"gzip-base64","chunks":[{"path":"plain_dev_stage/part-00.txt","size":200000,"sha256":"1fe9fedaa06dc770fb27a74cc4c6194a6258d9c7e0b58be60e7a2bb6997e403c"},{"path":"plain_dev_stage/part-01.txt","size":200000,"sha256":"91f2ad1379f8d192c77fe7903d4021cc3fcb412aebe1450a8b73d2b98cc93551"},{"path":"plain_dev_stage/part-02.txt","size":200000,"sha256":"d3f60afb1d371a94030d7990a052f3f0c0e1d1d3cd67feeebbf7d825f57d1b17"},{"path":"plain_dev_stage/part-03.txt","size":200000,"sha256":"27606a1c0288e464b107d4e1dd0a3a709ea8b4173448ddb0ba1fd1c144ae797d"},{"path":"plain_dev_stage/part-04.txt","size":200000,"sha256":"5719042381e04e60223879e93143c7e7d870b246f318b73ef7553a1cfdf8fc4e"},{"path":"plain_dev_stage/part-05.txt","size":200000,"sha256":"6b0c5c6f65624407f931a089f7a160855a8df58ac3eee627b3b9c7fb97fe6986"},{"path":"plain_dev_stage/part-06.txt","size":200000,"sha256":"80569e7486065574d6bb55ca7a55780582907dcba409bff770ce8b334fdcc082"},{"path":"plain_dev_stage/part-07.txt","size":200000,"sha256":"625f9975ed002f2b4f40a84908cc1bc30354a5e3b37d7b63e2170db38bed3ac7"},{"path":"plain_dev_stage/part-08.txt","size":200000,"sha256":"b777944a2e6c262c32dff8eb9217d440cc5a002f1581c9f195c5b22b8d44bde8"},{"path":"plain_dev_stage/part-09.txt","size":200000,"sha256":"ac1f4c201144671fb6926de5dfff2abff820708e4c8c9c0c916f342fab9fcc4a"},{"path":"plain_dev_stage/part-10.txt","size":19748,"sha256":"6fdfa3261ec779a0783482fa663353335b35bc4efbfbaa6ac5a91e59e5440fc7"}]};
+ const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const chunks=await Promise.all(m.chunks.map(async c=>{
+ const r=await fetch(c.path.split('/').pop(),{cache:'no-cache'});if(!r.ok)throw Error('资源加载失败');
+ const t=await r.text();if(t.length!==c.size||await sha(new TextEncoder().encode(t))!==c.sha256)throw Error('资源校验失败');return t;
+ }));
+ const bytes=Uint8Array.from(atob(chunks.join('')),x=>x.charCodeAt(0));
+ const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ if(raw.byteLength!==m.html_bytes||await sha(raw)!==m.html_sha256)throw Error('网页校验失败');
+ const html=new TextDecoder('utf-8',{fatal:true}).decode(raw);
+ document.open();document.write(html);document.close();
+ }catch(e){document.getElementById('state').textContent='加载失败：'+e.message;}})();
+</script></body></html>
