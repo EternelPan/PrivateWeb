@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MetalCapEP Routing</title></head><body style="font:16px system-ui;padding:24px"><p id="state">正在加载 Routing V1…</p><script>
+(async()=>{try{
+ const m={"source":"b972bba3aa321ce6d0701a252ca7e43f314a1251","run_id":49208517720,"html_sha256":"16f2ed81a65c72e2f12f43821143bbdf737a8066ffaa68a5330afb73fed522b6","html_bytes":11306512,"encoding":"gzip-base64","chunks":[{"path":"routing_stage/part-00.txt","size":200000,"sha256":"455670382749b2c28af9c974c5bdaa74f65051b109bf9fc43dcd837ea4c9cbc1"},{"path":"routing_stage/part-01.txt","size":200000,"sha256":"8cd3101f0ffd8a2de7a0f9b5aa68b320c43a343deb5c9ad08dcdee2c76f8808e"},{"path":"routing_stage/part-02.txt","size":200000,"sha256":"c639d438813cdc67e24bcd77a2b32d0785a4fe1b720e0304cc5739baec33d01b"},{"path":"routing_stage/part-03.txt","size":200000,"sha256":"0439d2a4aff729a1c89c9a8a3cd87efec40fee82883d6fb5957bd4c04614ce91"},{"path":"routing_stage/part-04.txt","size":200000,"sha256":"7a10a3ec6f24fe6bd518b97b782a876cdd022b1bed82747882002a74e5e54ec9"},{"path":"routing_stage/part-05.txt","size":200000,"sha256":"fde24caa6f1e8da11e25d20d636ca3679dfdc2431caf794c84a7487d84ea39af"},{"path":"routing_stage/part-06.txt","size":200000,"sha256":"8d8a70b5d5b7969efe92074d0712e5dc8d6cb7f377483f9b329fcb932c4045f2"},{"path":"routing_stage/part-07.txt","size":84604,"sha256":"8d71c0d1e8739b1a574dcd49a13f4f6fc39153b3b320998d07a813f4065b0b50"}]};
+ const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const chunks=await Promise.all(m.chunks.map(async c=>{
+ const r=await fetch(c.path.split('/').pop(),{cache:'no-cache'});if(!r.ok)throw Error('资源加载失败');
+ const t=await r.text();if(t.length!==c.size||await sha(new TextEncoder().encode(t))!==c.sha256)throw Error('资源校验失败');return t;
+ }));
+ const bytes=Uint8Array.from(atob(chunks.join('')),x=>x.charCodeAt(0));
+ const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ if(raw.byteLength!==m.html_bytes||await sha(raw)!==m.html_sha256)throw Error('网页校验失败');
+ const html=new TextDecoder('utf-8',{fatal:true}).decode(raw);
+ document.open();document.write(html);document.close();
+ }catch(e){document.getElementById('state').textContent='加载失败：'+e.message;}})();
+</script></body></html>
